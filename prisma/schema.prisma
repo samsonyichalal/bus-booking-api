@@ -1,0 +1,143 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  customer
+  admin
+
+  @@map("user_role")
+}
+
+enum TripStatus {
+  scheduled
+  cancelled
+
+  @@map("trip_status")
+}
+
+enum BookingStatus {
+  pending_payment
+  confirmed
+  expired
+  cancelled
+
+  @@map("booking_status")
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  needs_review
+
+  @@map("payment_status")
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  role         UserRole  @default(customer)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  bookings     Booking[]
+
+  @@map("users")
+}
+
+model Station {
+  id               String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  city             String @unique @db.VarChar(100)
+  originTrips      Trip[] @relation("TripOrigin")
+  destinationTrips Trip[] @relation("TripDestination")
+
+  @@map("stations")
+}
+
+model Bus {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  plateNumber  String @unique @map("plate_number") @db.VarChar(100)
+  seatCapacity Int    @map("seat_capacity")
+  seats        Seat[]
+  trips        Trip[]
+
+  @@map("buses")
+}
+
+model Seat {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seatNumber Int       @map("seat_number")
+  busId      String    @map("bus_id") @db.Uuid
+  bus        Bus       @relation(fields: [busId], references: [id], onDelete: Restrict)
+  bookings   Booking[]
+
+  @@unique([id, busId])
+  @@unique([seatNumber, busId])
+  @@map("seats")
+}
+
+model Trip {
+  id                   String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  busId                String     @map("bus_id") @db.Uuid
+  originStationId      String     @map("origin_station_id") @db.Uuid
+  destinationStationId String     @map("destination_station_id") @db.Uuid
+  price                Decimal    @db.Decimal(12, 2)
+  departureTime        DateTime   @map("departure_time") @db.Timestamptz(6)
+  status               TripStatus @default(scheduled)
+
+  bus                Bus       @relation(fields: [busId], references: [id], onDelete: Restrict)
+  originStation      Station   @relation("TripOrigin", fields: [originStationId], references: [id], onDelete: Restrict)
+  destinationStation Station   @relation("TripDestination", fields: [destinationStationId], references: [id], onDelete: Restrict)
+  bookings           Booking[]
+
+  @@unique([id, busId])
+  @@index([originStationId, destinationStationId, departureTime])
+  @@map("trips")
+}
+
+model Booking {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  busId     String        @map("bus_id") @db.Uuid
+  seatId    String        @map("seat_id") @db.Uuid
+  tripId    String        @map("trip_id") @db.Uuid
+  amount    Decimal       @db.Decimal(12, 2)
+  status    BookingStatus @default(pending_payment)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  trip     Trip      @relation(fields: [tripId, busId], references: [id, busId], onDelete: Restrict)
+  seat     Seat      @relation(fields: [seatId, busId], references: [id, busId], onDelete: Restrict)
+  payments Payment[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("bookings")
+}
+
+model Payment {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId      String        @map("booking_id") @db.Uuid
+  txRef          String        @unique @map("tx_ref") @db.VarChar(100)
+  chapaReference String?       @unique @map("chapa_reference") @db.VarChar(100)
+  amount         Decimal       @db.Decimal(12, 2)
+  status         PaymentStatus @default(pending)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  paidAt         DateTime?     @map("paid_at") @db.Timestamptz(6)
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([bookingId])
+  @@map("payments")
+}
