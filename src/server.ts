@@ -1,5 +1,8 @@
 import { app } from "./app.js";
+import { env } from "./config/env.js"
 
-app.listen(3000, () => {
+const port = env.port;
+
+app.listen(port, () => {
     console.log("Server running on port 3000");
 });
