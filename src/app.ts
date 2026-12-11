@@ -1,14 +1,17 @@
 import express from "express";
 import { router } from "./modules/health/health.routes.js";
-import { errorHandler } from "./middleware/error-handler.js"
+import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
 
 const app = express();
 
 app.use(express.json());
 
 app.use("/health", router);
+app.use("/auth", authRouter);
 
 // midlewares
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export { app };
