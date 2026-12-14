@@ -72,3 +72,25 @@ export const loginUser = async (input: LoginBody) => {
     }
   };
 };
+
+
+export const getCurrentUser = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if(!user) {
+    throw new AppError(404, "User not found");
+  }
+
+  return user;
+};

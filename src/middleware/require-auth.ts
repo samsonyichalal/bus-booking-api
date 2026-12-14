@@ -22,7 +22,7 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
   throw new AppError(401, "Invalid authorization header");
 }
 
-  req.auth = await verifyAccessToken(token);
+req.auth = await verifyAccessToken(token);
 
-  next();
+next();
 };
