@@ -89,7 +89,7 @@ export const getCurrentUser = async (userId: string) => {
   });
 
   if(!user) {
-    throw new AppError(404, "User not found");
+    throw new AppError(401, "Invalid or expired token");
   }
 
   return user;
