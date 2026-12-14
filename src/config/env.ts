@@ -7,7 +7,7 @@ const envSchema = z.object({
     JWT_SECRET: z.string().regex(
         /^[A-Za-z0-9_-]{43}$/,
         "JWT_SECRET must be a 32-byte base64url secret"
-),
+    ),
 });
 
 const result = envSchema.safeParse(process.env);
