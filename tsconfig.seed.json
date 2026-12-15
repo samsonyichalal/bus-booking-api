@@ -4,5 +4,8 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["prisma/seed.ts"]
+  "include": [
+    "prisma/seed.ts",
+    "prisma7.config.ts"
+  ]
 }
