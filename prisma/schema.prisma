@@ -58,7 +58,7 @@ model User {
 
 model Station {
   id               String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  city             String @unique @db.VarChar(100)
+  city             String @db.VarChar(100)
   originTrips      Trip[] @relation("TripOrigin")
   destinationTrips Trip[] @relation("TripDestination")
 
