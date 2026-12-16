@@ -18,8 +18,8 @@ export const stationParamsSchema = z.object({
   stationId: z.uuid(),
 });
 
-export type createStationBody = z.infer<typeof createStationSchema>;
+export type CreateStationBody = z.infer<typeof createStationSchema>;
 
-export type updateStationBody = z.infer<typeof updateStationSchema>;
+export type UpdateStationBody = z.infer<typeof updateStationSchema>;
 
-export type stationParams = z.infer<typeof stationParamsSchema>;
+export type StationParams = z.infer<typeof stationParamsSchema>;

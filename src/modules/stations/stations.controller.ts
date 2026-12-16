@@ -1,19 +1,17 @@
 import {
   createStationService,
   getStationsService,
-  getStationByIdService,
   updateStationService,
 } from './stations.service.js';
 import type { Request, Response } from 'express';
 import type {
-  createStationBody,
-  stationParams,
-  updateStationBody,
+  CreateStationBody,
+  StationParams,
+  UpdateStationBody,
 } from './stations.schemas.js';
 
-
 export const createStation = async (
-  req: Request<unknown, unknown, createStationBody>,
+  req: Request<unknown, unknown, CreateStationBody>,
   res: Response
 ): Promise<void> => {
   const station = await createStationService(req.body);
@@ -27,20 +25,11 @@ export const getStations = async (
 ): Promise<void> => {
   const stations = await getStationsService();
 
-  res.status(200).json(stations);
-};
-
-export const getStationById = async (
-  req: Request<stationParams>,
-  res: Response
-): Promise<void> => {
-  const station = await getStationByIdService(req.params.stationId);
-
-  res.status(200).json(station);
+  res.status(200).json({ items: stations });
 };
 
 export const updateStation = async (
-  req: Request<stationParams, unknown, updateStationBody>,
+  req: Request<StationParams, unknown, UpdateStationBody>,
   res: Response
 ): Promise<void> => {
   const station = await updateStationService(req.params.stationId, req.body);

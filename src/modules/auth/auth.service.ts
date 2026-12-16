@@ -3,6 +3,7 @@ import { AppError } from '../../errors/app-error.js';
 import { hashPassword, verifyPassword } from './lib/password.js';
 import type { RegisterBody, LoginBody } from './auth.schemas.js';
 import { signAccessToken } from './lib/token.js';
+import { isUniqueViolation } from '../../db/prisma-errors.js';
 
 export const registerUser = async (input: RegisterBody) => {
   const passwordHash = await hashPassword(input.password);
@@ -24,13 +25,8 @@ export const registerUser = async (input: RegisterBody) => {
 
     return user;
   } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2002'
-    ) {
-      throw new AppError(409, 'Email already registered');
+    if (isUniqueViolation(error)) {
+      throw new AppError(409, 'An account with this email already exists');
     }
 
     throw error;

@@ -4,10 +4,7 @@ import * as z from "zod";
 const envSchema = z.object({
     PORT: z.coerce.number().default(3000),
     DATABASE_URL: z.string().min(1),
-    JWT_SECRET: z.string().regex(
-        /^[A-Za-z0-9_-]{43}$/,
-        "JWT_SECRET must be a 32-byte base64url secret"
-    ),
+    JWT_SECRET: z.string().min(32),
 });
 
 const result = envSchema.safeParse(process.env);

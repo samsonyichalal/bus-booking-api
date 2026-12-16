@@ -1,11 +1,12 @@
 import { prisma } from '../../db/prisma.js';
 import { AppError } from '../../errors/app-error.js';
 import type {
-  createStationBody,
-  updateStationBody,
+  CreateStationBody,
+  UpdateStationBody,
 } from './stations.schemas.js';
+import { isUniqueViolation, isRecordNotFound } from '../../db/prisma-errors.js';
 
-export const createStationService = async (input: createStationBody) => {
+export const createStationService = async (input: CreateStationBody) => {
   try {
     return await prisma.station.create({
       data: {
@@ -13,12 +14,7 @@ export const createStationService = async (input: createStationBody) => {
       },
     });
   } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2002'
-    ) {
+    if (isUniqueViolation(error)) {
       throw new AppError(409, 'A station for this city already exists');
     }
 
@@ -34,23 +30,9 @@ export const getStationsService = () => {
   });
 };
 
-export const getStationByIdService = async (stationId: string) => {
-  const station = await prisma.station.findUnique({
-    where: {
-      id: stationId,
-    },
-  });
-
-  if (!station) {
-    throw new AppError(404, 'Station not found');
-  }
-
-  return station;
-};
-
 export const updateStationService = async (
   stationId: string,
-  input: updateStationBody
+  input: UpdateStationBody
 ) => {
   try {
     const station = await prisma.station.update({
@@ -64,24 +46,13 @@ export const updateStationService = async (
 
     return station;
   } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2002'
-    ) {
+    if (isUniqueViolation(error)) {
       throw new AppError(409, 'A station for this city already exists');
     }
 
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'P2025'
-    ) {
+    if (isRecordNotFound(error)) {
       throw new AppError(404, 'Station not found');
     }
-
     throw error;
   }
 };

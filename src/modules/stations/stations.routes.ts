@@ -1,7 +1,6 @@
 import {
   createStation,
   getStations,
-  getStationById,
   updateStation,
 } from './stations.controller.js';
 
@@ -18,7 +17,7 @@ import {
 const stationsRouter = Router();
 
 stationsRouter.post(
-  '/create',
+  '/',
   requireAuth,
   requireRole('admin'),
   validate({ body: createStationSchema }),
@@ -26,12 +25,6 @@ stationsRouter.post(
 );
 
 stationsRouter.get('/', getStations);
-
-stationsRouter.get(
-  '/:stationId',
-  validate({ params: stationParamsSchema }),
-  getStationById
-); 
 
 stationsRouter.patch(
   '/:stationId',

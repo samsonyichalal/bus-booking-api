@@ -3,7 +3,6 @@ import { validate } from "../../middleware/validate.js";
 import { register, login, getMe } from "./auth.controller.js";
 import { registerSchema, loginSchema } from "./auth.schemas.js";
 import { requireAuth } from "../../middleware/require-auth.js";
-import { requireRole } from "../../middleware/require-role.js";
 
 const authRouter = Router();
 
