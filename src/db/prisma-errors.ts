@@ -7,11 +7,11 @@ export const isUniqueViolation = (error: unknown): boolean => {
   );
 };
 
-export const isRecordNotFound = (error: unknown): boolean => {
+export const isRecordNotFoundOrForeignKeyViolation = (error: unknown): boolean => {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    error.code === "P2025"
+    (error.code === "P2025" || error.code === "P2003")
   );
 };

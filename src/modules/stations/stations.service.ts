@@ -4,7 +4,7 @@ import type {
   CreateStationBody,
   UpdateStationBody,
 } from './stations.schemas.js';
-import { isUniqueViolation, isRecordNotFound } from '../../db/prisma-errors.js';
+import { isUniqueViolation, isRecordNotFoundOrForeignKeyViolation } from '../../db/prisma-errors.js';
 
 export const createStationService = async (input: CreateStationBody) => {
   try {
@@ -50,7 +50,7 @@ export const updateStationService = async (
       throw new AppError(409, 'A station for this city already exists');
     }
 
-    if (isRecordNotFound(error)) {
+    if (isRecordNotFoundOrForeignKeyViolation(error)) {
       throw new AppError(404, 'Station not found');
     }
     throw error;
