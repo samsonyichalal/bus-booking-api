@@ -66,7 +66,7 @@ export const searchTripsService = async (input: SearchTripsQuery) => {
     where: {
       status: 'scheduled',
       departureTime: dateRange
-        ? { gte: dateRange.start, lt: dateRange.end }
+        ? { gte: dateRange.start > now ? dateRange.start : now, lt: dateRange.end }
         : { gt: now },
 
       ...(input.originStationId !== undefined
@@ -96,9 +96,10 @@ export const searchTripsService = async (input: SearchTripsQuery) => {
       },
     },
 
-    orderBy: {
-      departureTime: 'asc',
-    },
+    orderBy: [
+      { departureTime: 'asc' },
+      { id: 'asc' },
+    ],
 
     skip: input.offset,
     take: input.limit,

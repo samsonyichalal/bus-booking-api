@@ -1,10 +1,7 @@
 export const ADDIS_UTC_OFFSET = "+03:00";
 
 export const parseAddisLocal = (local: string): Date => {
-  const normalized =
-    local.length === 16 ? `${local}:00` : local;
-
-  return new Date(`${normalized}${ADDIS_UTC_OFFSET}`);
+  return new Date(`${local}${ADDIS_UTC_OFFSET}`);
 };
 
 export const addisDayRange = (
