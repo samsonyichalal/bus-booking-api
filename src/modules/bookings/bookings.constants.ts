@@ -1,0 +1,1 @@
+export const BOOKING_HOLD_DURATION_MS = 15 * 60 * 1000;
