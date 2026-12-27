@@ -110,8 +110,12 @@ export const searchTripsService = async (input: SearchTripsQuery) => {
   });
 
   return trips.map((trip) => ({
-    ...trip,
+    id: trip.id,
+    departurTime: trip.departureTime,
     price: trip.price.toString(),
+    origin: trip.originStation.city,
+    destination: trip.destinationStation.city,
+    
   }));
 };
 
