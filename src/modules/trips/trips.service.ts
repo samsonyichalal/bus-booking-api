@@ -1,11 +1,15 @@
 import { prisma } from '../../db/prisma.js';
 import { AppError } from '../../errors/app-error.js';
-import type { CreateTripBody, SearchTripsQuery } from './trips.schemas.js';
+import type {
+  CreateTripBody,
+  SearchTripsQuery,
+} from './trips.schemas.js';
 import {
   isUniqueViolation,
   isRecordNotFoundOrForeignKeyViolation,
 } from '../../db/prisma-errors.js';
 import { addisDayRange } from '../../lib/addis-time.js';
+import { getSeatBlockingBookingsWhere } from '../bookings/bookings.rules.js';
 
 export const createTripService = async (input: CreateTripBody) => {
   if (input.departureTime <= new Date()) {
@@ -108,5 +112,64 @@ export const searchTripsService = async (input: SearchTripsQuery) => {
   return trips.map((trip) => ({
     ...trip,
     price: trip.price.toString(),
+  }));
+};
+
+
+ // Find trip seats
+ export const getTripSeatsService = async (tripId: string) => {
+  const now = new Date();
+
+  const trip = await prisma.trip.findUnique({
+    where: {
+      id: tripId
+    },
+    select: {
+      id: true,
+      status: true,
+      departureTime: true,
+      bus: {
+        select : {
+          seats: {
+            select: {
+              id: true,
+              seatNumber: true,
+            },
+            orderBy: {
+              seatNumber: "asc"
+            }
+          }
+        }
+      }
+    }
+  });
+
+  if(!trip) {
+    throw new AppError(404, 'Trip not found');
+  }
+
+  if(trip.status !== "scheduled" || trip.departureTime <= now) {
+    throw new AppError(409, 'Trip is not open for booking');
+  }
+
+  const activeBookings = await prisma.booking.findMany({
+    where: {
+      tripId: trip.id,
+      ...getSeatBlockingBookingsWhere(now),
+    },
+
+    select: {
+      seatId: true,
+    },
+    
+  });
+
+  const unavailableSeatIds = new Set(
+    activeBookings.map((booking) => booking.seatId)
+  );
+
+  return trip.bus.seats.map((seat) => ({
+    seatNumber: seat.seatNumber,
+    available: !unavailableSeatIds.has(seat.id),
   }));
 };

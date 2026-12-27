@@ -54,5 +54,10 @@ export const searchTripsSchema = z
     }
   );
 
+  export const getTripSeatsParamsSchema = z.object({
+    tripId: z.uuid(),
+  });
+
 export type CreateTripBody = z.infer<typeof createTripSchema>;
 export type SearchTripsQuery = z.infer<typeof searchTripsSchema>;
+export type TripIdParams = z.infer<typeof getTripSeatsParamsSchema>;

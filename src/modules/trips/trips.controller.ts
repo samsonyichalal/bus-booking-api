@@ -1,6 +1,10 @@
 import type { Request, Response } from 'express';
-import { createTripService, searchTripsService } from './trips.service.js';
-import type { CreateTripBody } from './trips.schemas.js';
+import {
+  createTripService,
+  searchTripsService,
+  getTripSeatsService,
+} from './trips.service.js';
+import type { CreateTripBody,TripIdParams } from './trips.schemas.js';
 import { searchTripsSchema } from './trips.schemas.js';
 
 export const createTrip = async (
@@ -20,4 +24,9 @@ export const searchTrips = async (
   const trips = await searchTripsService(query);
 
   res.status(200).json({ items: trips });
+};
+
+export const getTripSeats = async (req: Request<TripIdParams>, res: Response): Promise<void> => {
+  const tripSeats = await getTripSeatsService(req.params.tripId)
+  res.status(200).json({ items: tripSeats });
 };

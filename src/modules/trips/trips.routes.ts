@@ -3,9 +3,9 @@ import { requireAuth } from '../../middleware/require-auth.js';
 import { requireRole } from '../../middleware/require-role.js';
 import { validate } from '../../middleware/validate.js';
 
-import { createTrip, searchTrips } from './trips.controller.js';
+import { createTrip, searchTrips, getTripSeats } from './trips.controller.js';
 
-import { createTripSchema } from './trips.schemas.js';
+import { createTripSchema, getTripSeatsParamsSchema } from './trips.schemas.js';
 
 const tripsRouter = Router();
 
@@ -18,5 +18,10 @@ tripsRouter.post(
 );
 
 tripsRouter.get('/', searchTrips);
+
+tripsRouter.get(
+  '/:tripId/seats',
+  validate({ params: getTripSeatsParamsSchema })
+  ,getTripSeats)
 
 export { tripsRouter };
